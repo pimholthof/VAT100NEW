@@ -18,6 +18,32 @@ describe("invoice-calculations", () => {
     expect(roundMoney(10.104)).toBe(10.1);
   });
 
+  test("roundMoney handles IEEE-754 edge cases", () => {
+    // De klassieke 0.1 + 0.2 = 0.30000000000000004 — roundMoney moet dit
+    // teruglaten naar 0.3 zonder zelf nieuwe drift te introduceren.
+    expect(roundMoney(0.1 + 0.2)).toBe(0.3);
+    expect(roundMoney(0.7 + 0.1)).toBe(0.8);
+
+    // -0 mag niet als negatieve waarde naar buiten komen voor formatters.
+    expect(Object.is(roundMoney(-0), -0)).toBe(true);
+    // 0 plus -0 levert normaal +0 — geldt nog steeds na rounding.
+    expect(Object.is(roundMoney(0 + -0), 0)).toBe(true);
+
+    // Grote bedragen (> 1M) behouden 2-decimale precisie.
+    expect(roundMoney(1_234_567.895)).toBe(1_234_567.9);
+    expect(roundMoney(9_999_999.99)).toBe(9_999_999.99);
+
+    // Zeer kleine bedragen (< 0.005) ronden naar 0.
+    expect(roundMoney(0.001)).toBe(0);
+    expect(roundMoney(0.0049)).toBe(0);
+    expect(roundMoney(0.005)).toBe(0.01); // half away from zero
+
+    // Niet-eindige input: roundMoney is een dunne wrapper — documenteer
+    // gedrag zodat callers weten dat ze zelf moeten valideren.
+    expect(Number.isNaN(roundMoney(NaN))).toBe(true);
+    expect(roundMoney(Infinity)).toBe(Infinity);
+  });
+
   test("calculateInvoiceLineAmount returns rounded quantity * rate", () => {
     expect(calculateInvoiceLineAmount({ quantity: 2, rate: 10 })).toBe(20);
     expect(calculateInvoiceLineAmount({ quantity: 3, rate: 0.3333 })).toBe(1);
