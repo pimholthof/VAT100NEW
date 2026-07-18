@@ -85,21 +85,22 @@ conventie. Geen schema-migraties, wel hoekstenen.
 
 **Tasks**
 
-- [ ] Audit alle plekken die `total_inc_vat`, `vat_amount`,
+- [x] Audit alle plekken die `total_inc_vat`, `vat_amount`,
       `subtotal_ex_vat`, `amount_cents`, `amount` lezen/schrijven.
       Rapporteer in `docs/MONEY_AUDIT.md`:
   - welke velden **al** in cents zijn (waarschijnlijk subscription_payments)
   - welke in decimale euro's (waarschijnlijk invoices, receipts)
   - waar `parseFloat(...)*100` + `Math.round` patronen staan
-- [ ] Voeg tests toe voor `roundMoney` edge cases:
+- [x] Voeg tests toe voor `roundMoney` edge cases:
       `0.1 + 0.2`, `-0`, grote bedragen (> 1M), zeer kleine (< 0.005)
-- [ ] Voeg een `lib/money.ts` helper toe met `toCents(euros)`,
+- [x] Voeg een `lib/money.ts` helper toe met `toCents(euros)`,
       `fromCents(cents)`, `formatCents(cents)`. NIET gebruiken in
       bestaande paden — alleen als nieuwe API die geleidelijk overneemt.
-- [ ] Test dekt: `toCents(0.1+0.2)` === 30 (niet 30.0000000000004).
+- [x] Test dekt: `toCents(0.1+0.2)` === 30 (niet 30.0000000000004).
 
 **Acceptatie:** 10+ nieuwe tests, money-audit doc gepusht, geen
 productie-code gewijzigd behalve `lib/money.ts` toegevoegd.
+_Afgevinkt 2026-07-18: 16 nieuwe tests, audit-doc + `lib/money.ts` toegevoegd._
 
 ### Dag 2 — Split MobileDashboard.tsx (797 r.)
 
