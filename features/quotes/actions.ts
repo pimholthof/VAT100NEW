@@ -12,6 +12,7 @@ import type {
 import { quoteSchema, uuidSchema, validate } from "@/lib/validation";
 import { calculateLineTotals } from "@/lib/format";
 import { createInvoice, generateInvoiceNumber } from "@/features/invoices/actions";
+import { assertCanCreateRecords } from "@/lib/auth/bookkeeping-mode";
 
 export type QuoteWithClient = Quote & {
   client: { name: string } | null;
@@ -58,6 +59,8 @@ export async function createQuote(
   const auth = await requireAuth();
   if (auth.error !== null) return { error: auth.error };
   const { supabase, user } = auth;
+  const modeError = await assertCanCreateRecords(supabase, user.id);
+  if (modeError) return { error: modeError };
 
   const v = validate(quoteSchema, input);
   if (v.error) return { error: v.error };
@@ -308,6 +311,8 @@ export async function convertQuoteToInvoice(
   const auth = await requireAuth();
   if (auth.error !== null) return { error: auth.error };
   const { supabase, user } = auth;
+  const modeError = await assertCanCreateRecords(supabase, user.id);
+  if (modeError) return { error: modeError };
 
   // Fetch the quote with lines
   const quoteResult = await getQuote(quoteId);
@@ -491,6 +496,8 @@ export async function duplicateQuote(
   const auth = await requireAuth();
   if (auth.error !== null) return { error: auth.error };
   const { supabase, user } = auth;
+  const modeError = await assertCanCreateRecords(supabase, user.id);
+  if (modeError) return { error: modeError };
 
   const { data: source, error: fetchError } = await supabase
     .from("quotes")

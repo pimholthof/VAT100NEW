@@ -132,6 +132,8 @@ function ActionCard({
     tax_alert: t.dashboard.typeTax,
     uncategorized: t.dashboard.typeCategory,
     reminder_suggestion: t.dashboard.typeReminder,
+    reserve_advice: t.dashboard.typeReserve,
+    integration_alert: t.dashboard.typeIntegration,
   };
 
   const actionLabel: Record<string, string> = {
@@ -140,6 +142,8 @@ function ActionCard({
     tax_alert: t.dashboard.actionCheck,
     uncategorized: isQuestion ? t.dashboard.confirm : t.dashboard.actionCategorize,
     reminder_suggestion: t.dashboard.actionSend,
+    reserve_advice: t.dashboard.actionReserved,
+    integration_alert: t.dashboard.actionSeen,
   };
 
   return (

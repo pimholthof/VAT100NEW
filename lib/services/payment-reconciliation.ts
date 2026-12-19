@@ -49,6 +49,8 @@ export async function autoReconcilePayments(
     .from("invoices")
     .select("id, invoice_number, total_inc_vat, client_id, status, clients(name)")
     .eq("user_id", userId)
+    // Copiloot: betaalstatus van Moneybird-facturen komt uit Moneybird.
+    .eq("source", "native")
     .in("status", ["sent", "overdue"]);
 
   if (!invoices || invoices.length === 0) return result;

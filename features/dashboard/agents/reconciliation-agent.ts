@@ -52,6 +52,8 @@ export async function runReconciliationAgent(userId: string, externalSupabase?: 
         .from("receipts")
         .select("id, vendor_name, amount_inc_vat, category, receipt_date")
         .eq("user_id", userId)
+        // Copiloot: Moneybird-documenten worden in Moneybird gekoppeld.
+        .eq("source", "native")
         .gte("receipt_date", minDate.toISOString().split("T")[0])
         .lte("receipt_date", maxDate.toISOString().split("T")[0]),
       // Batch-fetch known categories for counterpart names (learn from history)

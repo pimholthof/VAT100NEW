@@ -87,6 +87,8 @@ export default function OnboardingPage() {
   const [estimatedIncome, setEstimatedIncome] = useState("");
   const [usesKor, setUsesKor] = useState(false);
   const [meetsUrencriterium, setMeetsUrencriterium] = useState(true);
+  // Copiloot: VAT100 naast Moneybird i.p.v. als volledige boekhouding.
+  const [bookkeepingMode, setBookkeepingMode] = useState<"native" | "copilot">("native");
   // Stap 3 toont standaard alleen een rustige intro; de fiscale fijn-
   // instellingen (BTW-frequentie, KOR, urencriterium, startdatum, inkomen)
   // zitten achter "Geavanceerd". De defaults kloppen voor de meeste zzp'ers.
@@ -214,6 +216,7 @@ export default function OnboardingPage() {
     formData.append("estimated_annual_income", estimatedIncome);
     formData.append("uses_kor", String(usesKor));
     formData.append("meets_urencriterium", String(meetsUrencriterium));
+    formData.append("bookkeeping_mode", bookkeepingMode);
     if (plan) formData.append("plan", plan);
 
     const result = await completeOnboarding(formData);
@@ -244,6 +247,7 @@ export default function OnboardingPage() {
     formData.append("estimated_annual_income", estimatedIncome);
     formData.append("uses_kor", String(usesKor));
     formData.append("meets_urencriterium", String(meetsUrencriterium));
+    formData.append("bookkeeping_mode", bookkeepingMode);
     if (plan) formData.append("plan", plan);
 
     const result = await completeOnboarding(formData);
@@ -489,6 +493,36 @@ export default function OnboardingPage() {
                 {t.auth.fiscalProfile}
               </p>
               <div style={{ display: "flex", flexDirection: "column", gap: 32 }}>
+                <div role="radiogroup" aria-label="Hoe gebruik je VAT100?">
+                  <label className="label" style={{ display: "block", marginBottom: 12 }}>
+                    Hoe gebruik je VAT100?
+                  </label>
+                  {(
+                    [
+                      { value: "native", title: "Als mijn boekhouding", text: "Facturen, kosten en aangiftes in VAT100." },
+                      { value: "copilot", title: "Naast Moneybird", text: "Je boekhouding blijft in Moneybird; VAT100 rekent mee wat je opzij zet en wat van jou is." },
+                    ] as const
+                  ).map((option) => (
+                    <label
+                      key={option.value}
+                      style={{ display: "flex", alignItems: "flex-start", gap: 12, padding: "10px 0", borderBottom: "0.5px solid rgba(0,0,0,0.06)", cursor: "pointer" }}
+                    >
+                      <input
+                        type="radio"
+                        name="bookkeeping_mode"
+                        value={option.value}
+                        checked={bookkeepingMode === option.value}
+                        onChange={() => setBookkeepingMode(option.value)}
+                        style={{ marginTop: 3 }}
+                      />
+                      <span>
+                        <span style={{ fontSize: 13 }}>{option.title}</span>
+                        <span style={{ display: "block", fontSize: 12, opacity: 0.55, lineHeight: 1.5 }}>{option.text}</span>
+                      </span>
+                    </label>
+                  ))}
+                </div>
+
                 <p style={{ fontSize: 13, opacity: 0.55, lineHeight: 1.6, margin: 0 }}>
                   We hebben de gangbare instellingen al voor je gekozen: BTW per
                   kwartaal, boekhouding vanaf dit jaar, recht op zelfstandigenaftrek.

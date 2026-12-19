@@ -23,6 +23,8 @@ export async function processOverdueInvoices(userId?: string): Promise<{
     .from("invoices")
     .update({ status: "overdue" })
     .eq("status", "sent")
+    // Copiloot: Moneybird-facturen krijgen hun status (en herinneringen) uit Moneybird.
+    .eq("source", "native")
     .lt("due_date", today);
 
   if (userId) {

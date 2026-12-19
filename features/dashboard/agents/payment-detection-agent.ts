@@ -31,6 +31,8 @@ export async function runPaymentDetectionAgent(userId: string, externalSupabase?
       .from("invoices")
       .select("id, invoice_number, total_inc_vat, client_id")
       .eq("user_id", userId)
+      // Copiloot: betaalstatus van Moneybird-facturen komt uit Moneybird.
+      .eq("source", "native")
       .in("status", ["sent", "overdue"]);
 
     if (invError) return { error: invError.message };

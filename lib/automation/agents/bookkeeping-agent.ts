@@ -112,6 +112,8 @@ async function matchInvoicePayment(supabase: SupabaseServiceClient, invoiceId: s
     .select("id, invoice_number, total_inc_vat, client:clients(name)")
     .eq("id", invoiceId)
     .eq("user_id", userId)
+    // Copiloot: Moneybird-facturen worden in Moneybird gematcht en geboekt.
+    .eq("source", "native")
     .single();
 
   if (error || !invoice) return 0;
@@ -215,12 +217,14 @@ async function performDailyReconciliation(supabase: SupabaseServiceClient, userI
       .from("invoices")
       .select("id, invoice_number, total_inc_vat, client:clients(name)")
       .eq("user_id", userId)
+      .eq("source", "native") // Copiloot: alleen eigen facturen automatisch matchen
       .eq("status", "sent")
       .is("linked_transaction_id", null),
     supabase
       .from("receipts")
       .select("id, vendor_name, amount_inc_vat, receipt_date")
       .eq("user_id", userId)
+      .eq("source", "native") // Copiloot: alleen eigen bonnen automatisch matchen
       .is("linked_transaction_id", null)
       .gte("receipt_date", thirtyDaysAgo.toISOString()),
   ]);
@@ -318,6 +322,7 @@ async function matchSingleWithInvoices(supabase: SupabaseServiceClient, transact
     .from("invoices")
     .select("id, invoice_number, total_inc_vat, client:clients(name)")
     .eq("user_id", userId)
+    .eq("source", "native") // Copiloot: alleen eigen facturen automatisch matchen
     .eq("status", "sent")
     .is("linked_transaction_id", null)
     .lte("total_inc_vat", transaction.amount * 1.01)
@@ -346,6 +351,7 @@ async function matchSingleWithReceipts(supabase: SupabaseServiceClient, transact
     .from("receipts")
     .select("id, vendor_name, amount_inc_vat, receipt_date")
     .eq("user_id", userId)
+    .eq("source", "native") // Copiloot: alleen eigen bonnen automatisch matchen
     .is("linked_transaction_id", null)
     .gte("receipt_date", threeDaysAgo.toISOString())
     .lte("receipt_date", threeDaysLater.toISOString())

@@ -17,6 +17,7 @@ import { CashflowForecast } from "@/features/dashboard/components/CashflowForeca
 import { HealthScore } from "@/features/dashboard/components/HealthScore";
 import { AllocationBar } from "@/features/dashboard/components/AllocationBar";
 import { NextActionsPanel } from "@/features/dashboard/components/NextActionsPanel";
+import { IbJaarPrognose } from "@/features/dashboard/components/IbJaarPrognose";
 import { AnimatedNumber } from "@/components/ui/AnimatedNumber";
 import { OnboardingChecklist } from "@/features/onboarding/components/OnboardingChecklist";
 import { getOnboardingProgress, type OnboardingProgress } from "@/features/onboarding/actions";
@@ -178,6 +179,13 @@ function DesktopDashboard({
         </motion.div>
       )}
 
+
+      {/* ── IB-JAARPROGNOSE: wat de Belastingdienst straks vraagt, en hoe dat beweegt ── */}
+      {!isLoading && (
+        <motion.div variants={itemVariants}>
+          <IbJaarPrognose />
+        </motion.div>
+      )}
 
       {/* ── FINANCIAL HEALTH (progressive disclosure: alleen tonen bij voldoende data) ── */}
       {data?.financialHealth && !isLoading &&

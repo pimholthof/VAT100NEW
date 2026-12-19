@@ -51,6 +51,8 @@ export async function autoMatchReceipts(
     .from("receipts")
     .select("id, vendor_name, amount_ex_vat, vat_amount, receipt_date")
     .eq("user_id", userId)
+    // Copiloot: Moneybird-documenten worden in Moneybird gekoppeld en geboekt.
+    .eq("source", "native")
     .order("receipt_date", { ascending: false })
     .limit(200);
 

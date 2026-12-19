@@ -27,6 +27,7 @@ import {
 } from "@/lib/services/invoice-repository";
 import type { InvoiceWithClientName } from "@/lib/services/invoice-repository";
 import { processOverdueInvoices as processOverdueInvoicesInService } from "@/lib/use-cases/process-overdue-invoices";
+import { assertCanCreateRecords, assertNativeRecords } from "@/lib/auth/bookkeeping-mode";
 
 export type InvoiceWithClient = InvoiceWithClientName;
 
@@ -76,6 +77,8 @@ export async function createInvoice(
   const auth = await requireAuth();
   if (auth.error !== null) return { error: auth.error };
   const { supabase, user } = auth;
+  const modeError = await assertCanCreateRecords(supabase, user.id);
+  if (modeError) return { error: modeError };
 
   const v = validate(invoiceSchema, input);
   if (v.error) return { error: v.error };
@@ -107,6 +110,8 @@ export async function updateInvoice(
   const auth = await requireAuth();
   if (auth.error !== null) return { error: auth.error };
   const { supabase, user } = auth;
+  const sourceError = await assertNativeRecords(supabase, "invoices", [id], user.id);
+  if (sourceError) return { error: sourceError };
 
   // Verzonden facturen zijn onwijzigbaar
   const { data: current } = await supabase
@@ -157,6 +162,8 @@ export async function updateInvoiceStatus(
   const auth = await requireAuth();
   if (auth.error !== null) return { error: auth.error };
   const { supabase, user } = auth;
+  const sourceError = await assertNativeRecords(supabase, "invoices", [id], user.id);
+  if (sourceError) return { error: sourceError };
 
   // Haal huidige status op voor transitie validatie
   const { data: current } = await supabase
@@ -188,6 +195,8 @@ export async function deleteInvoice(id: string): Promise<ActionResult> {
   const auth = await requireAuth();
   if (auth.error !== null) return { error: auth.error };
   const { supabase, user } = auth;
+  const sourceError = await assertNativeRecords(supabase, "invoices", [id], user.id);
+  if (sourceError) return { error: sourceError };
 
   try {
     await deleteDraftInvoiceInService(supabase, user.id, id);
@@ -258,6 +267,8 @@ export async function sendReminder(invoiceId: string, customMessage?: string): P
   const auth = await requireAuth();
   if (auth.error !== null) return { error: auth.error };
   const { supabase, user } = auth;
+  const sourceError = await assertNativeRecords(supabase, "invoices", [invoiceId], user.id);
+  if (sourceError) return { error: sourceError };
 
   try {
     const info = await getInvoiceSendInfoInService(supabase, user.id, invoiceId);
@@ -292,6 +303,8 @@ export async function sendInvoice(id: string): Promise<ActionResult> {
   const auth = await requireAuth();
   if (auth.error !== null) return { error: auth.error };
   const { supabase, user } = auth;
+  const sourceError = await assertNativeRecords(supabase, "invoices", [id], user.id);
+  if (sourceError) return { error: sourceError };
 
   try {
     const info = await getInvoiceSendInfoInService(supabase, user.id, id);
@@ -385,6 +398,8 @@ export async function duplicateInvoice(
   const auth = await requireAuth();
   if (auth.error !== null) return { error: auth.error };
   const { supabase, user } = auth;
+  const modeError = await assertCanCreateRecords(supabase, user.id);
+  if (modeError) return { error: modeError };
 
   try {
     const original = await getInvoiceInService(supabase, user.id, invoiceId);
@@ -425,6 +440,10 @@ export async function createCreditNote(
   const auth = await requireAuth();
   if (auth.error !== null) return { error: auth.error };
   const { supabase, user } = auth;
+  const modeError = await assertCanCreateRecords(supabase, user.id);
+  if (modeError) return { error: modeError };
+  const sourceError = await assertNativeRecords(supabase, "invoices", [invoiceId], user.id);
+  if (sourceError) return { error: sourceError };
 
   // Blokkeer dubbele creditnota's voor dezelfde factuur
   const { data: existing } = await supabase
@@ -522,6 +541,8 @@ export async function createPaymentLink(
   const auth = await requireAuth();
   if (auth.error !== null) return { error: auth.error };
   const { supabase, user } = auth;
+  const sourceError = await assertNativeRecords(supabase, "invoices", [invoiceId], user.id);
+  if (sourceError) return { error: sourceError };
 
   // Haal factuurgegevens op (gebruik * voor compatibiliteit met migraties)
   const { data: invoice, error: invoiceError } = await supabase

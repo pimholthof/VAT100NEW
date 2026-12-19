@@ -9,6 +9,7 @@ import type { ActionResult, Receipt, ReceiptInput, VatRate } from "@/lib/types";
 import { receiptSchema, uuidSchema, validate } from "@/lib/validation";
 import { calculateVat } from "@/lib/format";
 import { modelFor } from "@/lib/ai/models";
+import { assertCanCreateRecords, assertNativeRecords } from "@/lib/auth/bookkeeping-mode";
 
 export async function getReceipts(filters?: {
   search?: string;
@@ -98,6 +99,8 @@ export async function createReceipt(
     const auth = await requireAuth();
     if (auth.error !== null) return { error: auth.error };
     const { supabase, user } = auth;
+    const modeError = await assertCanCreateRecords(supabase, user.id);
+    if (modeError) return { error: modeError };
 
     const v = validate(receiptSchema, input);
     if (v.error) return { error: v.error };
@@ -178,6 +181,8 @@ export async function updateReceipt(
     const auth = await requireAuth();
     if (auth.error !== null) return { error: auth.error };
     const { supabase, user } = auth;
+    const sourceError = await assertNativeRecords(supabase, "receipts", [id], user.id);
+    if (sourceError) return { error: sourceError };
 
     const v = validate(receiptSchema, input);
     if (v.error) return { error: v.error };
@@ -276,6 +281,8 @@ export async function deleteReceipt(id: string): Promise<ActionResult> {
   const auth = await requireAuth();
   if (auth.error !== null) return { error: auth.error };
   const { supabase, user } = auth;
+  const sourceError = await assertNativeRecords(supabase, "receipts", [id], user.id);
+  if (sourceError) return { error: sourceError };
 
   // Soft-delete: archiveer in plaats van verwijderen
   const { error } = await supabase
@@ -309,6 +316,8 @@ export async function deleteReceipts(ids: string[]): Promise<ActionResult> {
   const auth = await requireAuth();
   if (auth.error !== null) return { error: auth.error };
   const { supabase, user } = auth;
+  const sourceError = await assertNativeRecords(supabase, "receipts", ids, user.id);
+  if (sourceError) return { error: sourceError };
 
   // Soft-delete: archiveer in plaats van verwijderen
   const { error } = await supabase

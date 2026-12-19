@@ -157,6 +157,9 @@ export async function completeOnboarding(
     return { error: "Niet ingelogd." };
   }
 
+  // Copiloot: boekhouding blijft in Moneybird, VAT100 rekent mee.
+  const isCopilot = formData.get("bookkeeping_mode") === "copilot";
+
   const estimatedIncomeRaw = formData.get("estimated_annual_income") as string;
   const estimatedIncome = estimatedIncomeRaw ? parseFloat(estimatedIncomeRaw) : null;
 
@@ -182,6 +185,8 @@ export async function completeOnboarding(
     uses_kor: formData.get("uses_kor") === "true",
     estimated_annual_income: estimatedIncome !== null && !isNaN(estimatedIncome) ? estimatedIncome : null,
     meets_urencriterium: formData.get("meets_urencriterium") !== "false",
+    bookkeeping_mode: isCopilot ? "copilot" : "native",
+    copilot_provider: isCopilot ? "moneybird" : null,
     onboarding_completed_at: new Date().toISOString(),
   });
 
@@ -193,8 +198,11 @@ export async function completeOnboarding(
 
   // Bèta: geen paywall — direct door naar het dashboard. Buiten de bèta
   // kiest de gebruiker eerst een abonnement.
+  // Copiloot-gebruikers landen direct bij "Koppel Moneybird".
   const destination = isBetaMode()
-    ? "/dashboard"
+    ? isCopilot
+      ? "/dashboard/settings?moneybird=start#koppelingen"
+      : "/dashboard"
     : `/abonnement/kies${plan ? `?plan=${plan}` : ""}`;
   redirect(destination);
 }

@@ -25,6 +25,9 @@ import {
 } from "@/lib/integrations/moneybird/connect";
 import { syncMoneybirdConnection } from "@/lib/integrations/moneybird/sync";
 import { notifyMoneybirdReconnect, processMoneybirdSync } from "@/lib/integrations/moneybird/post-sync";
+import { computeIbTrend, type IbTrend } from "@/lib/logic/ib-trend";
+import { getTaxPaymentsSummary } from "@/features/tax/payments-actions";
+import type { VoorlopigeAanslagAdvies } from "@/lib/tax/voorlopige-aanslag";
 
 export interface CopilotStatus {
   mode: BookkeepingMode;
@@ -240,4 +243,46 @@ export async function setBookkeepingMode(mode: BookkeepingMode): Promise<ActionR
   if (error) return { error: "Modus opslaan mislukt." };
   revalidatePath("/dashboard", "layout");
   return { error: null };
+}
+
+export interface IbForecast {
+  trend: IbTrend;
+  /** Voorlopige-aanslag-advies uit de bestaande beslishulp (null als niet beschikbaar). */
+  va: Pick<VoorlopigeAanslagAdvies, "status" | "openstaand" | "maandbedrag" | "materieel"> | null;
+}
+
+/**
+ * IB-jaarprognose met maanddelta + voorlopige-aanslag-advies.
+ * Leest reserve_snapshots (die de reserve-recalculator na elke sync schrijft).
+ */
+export async function getIbForecast(): Promise<ActionResult<IbForecast | null>> {
+  const auth = await requireAuth();
+  if (auth.error !== null) return { error: auth.error };
+  const { supabase, user } = auth;
+
+  const now = new Date();
+  const yearStart = `${now.getFullYear()}-01-01`;
+  const { data: snapshots, error } = await supabase
+    .from("reserve_snapshots")
+    .select("estimated_income_tax, created_at")
+    .eq("user_id", user.id)
+    .gte("created_at", yearStart)
+    .order("created_at", { ascending: false })
+    .limit(400);
+  if (error) return { error: "Prognose kon niet worden geladen." };
+
+  const trend = computeIbTrend(snapshots ?? [], now);
+  if (!trend) return { error: null, data: null };
+
+  const summary = await getTaxPaymentsSummary(now.getFullYear());
+  const va = summary.data?.vaAdvies
+    ? {
+        status: summary.data.vaAdvies.status,
+        openstaand: summary.data.vaAdvies.openstaand,
+        maandbedrag: summary.data.vaAdvies.maandbedrag,
+        materieel: summary.data.vaAdvies.materieel,
+      }
+    : null;
+
+  return { error: null, data: { trend, va } };
 }

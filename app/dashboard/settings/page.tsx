@@ -1,12 +1,13 @@
 "use client";
 
-import { useState } from "react";
+import { Suspense, useState } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { getProfile, updateProfile } from "@/features/profile/actions";
 import type { Profile } from "@/lib/types";
 import { FieldGroup, ButtonPrimary, ErrorMessage } from "@/components/ui";
 import { useLocale } from "@/lib/i18n/context";
 import Link from "next/link";
+import { CopilotSettings } from "@/features/copilot/components/CopilotSettings";
 
 export default function SettingsPage() {
   const { t } = useLocale();
@@ -405,6 +406,10 @@ function SettingsForm({ profile }: { profile: Profile | null }) {
           </Link>
         </div>
       </div>
+
+      <Suspense fallback={null}>
+        <CopilotSettings />
+      </Suspense>
     </div>
   );
 }
