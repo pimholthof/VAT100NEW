@@ -38,7 +38,12 @@ export async function updateSession(request: NextRequest) {
   } = await supabase.auth.getUser();
 
   const pathname = request.nextUrl.pathname;
-  const publicRoutes = ["/login", "/register", "/auth/callback", "/invoice", "/setup-founder", "/privacy", "/voorwaarden", "/forgot-password", "/reset-password"];
+  const publicRoutes = [
+    "/login", "/register", "/auth/callback", "/invoice", "/setup-founder", "/privacy", "/voorwaarden", "/forgot-password", "/reset-password",
+    // Machine-endpoints van de Moneybird-koppeling: authenticeren zichzelf
+    // (webhook-token resp. CRON_SECRET) en hebben geen gebruikerssessie.
+    "/api/webhooks/moneybird", "/api/cron/sync-moneybird",
+  ];
   const authOnlyRoutes = ["/onboarding", "/abonnement"];
   const isPublicRoute =
     pathname === "/" ||

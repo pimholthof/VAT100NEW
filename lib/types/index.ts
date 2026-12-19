@@ -7,6 +7,12 @@ export type VatScheme = "standard" | "eu_reverse_charge" | "export_outside_eu";
 
 export type VatFrequency = "monthly" | "quarterly" | "yearly";
 
+/** native = VAT100 is de boekhouding; copilot = fiscale laag naast een gekoppeld pakket. */
+export type BookkeepingMode = "native" | "copilot";
+export type CopilotProvider = "moneybird";
+/** Herkomst van een rij: zelf ingevoerd of gesynchroniseerd uit een pakket. */
+export type RecordSource = "native" | "moneybird";
+
 export interface Profile {
   id: string;
   full_name: string;
@@ -26,6 +32,8 @@ export interface Profile {
   uses_kor: boolean;
   estimated_annual_income: number | null;
   meets_urencriterium: boolean;
+  bookkeeping_mode?: BookkeepingMode;
+  copilot_provider?: CopilotProvider | null;
   created_at: string;
 }
 
@@ -43,6 +51,8 @@ export interface Client {
   country: string | null;
   payment_terms_days: number | null;
   archived_at: string | null;
+  source?: RecordSource;
+  external_id?: string | null;
   created_at: string;
 }
 
@@ -88,6 +98,8 @@ export interface Invoice {
   vat_scheme: VatScheme;
   pdf_template: string | null;
   archived_at: string | null;
+  source?: RecordSource;
+  external_id?: string | null;
   created_at: string;
 }
 
@@ -161,6 +173,8 @@ export interface Receipt {
   ai_processed: boolean;
   business_percentage: number;
   archived_at: string | null;
+  source?: RecordSource;
+  external_id?: string | null;
   created_at: string;
 }
 
@@ -219,7 +233,18 @@ export interface ActionResult<T = undefined> {
 
 // ─── Action Feed types (AI Agent System) ───
 
-export type ActionFeedType = "missing_receipt" | "match_suggestion" | "tax_alert" | "uncategorized" | "reminder_suggestion" | "autonomous_match";
+export type ActionFeedType =
+  | "missing_receipt"
+  | "match_suggestion"
+  | "tax_alert"
+  | "uncategorized"
+  | "reminder_suggestion"
+  | "autonomous_match"
+  | "bookkeeping_alert"
+  | "quote_expired"
+  | "deadline_alert"
+  | "reserve_advice"
+  | "integration_alert";
 export type ActionFeedStatus = "pending" | "resolved" | "ignored";
 
 export interface ActionFeedItem {

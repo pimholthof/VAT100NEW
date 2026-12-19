@@ -28,6 +28,12 @@ const requiredEnvVars = {
   // Security
   CRON_SECRET: { required: true, public: false },
   
+  // Copiloot: Moneybird-koppeling (Optional — zonder deze vars is de koppeling uit)
+  MONEYBIRD_CLIENT_ID: { required: false, public: false },
+  MONEYBIRD_CLIENT_SECRET: { required: false, public: false },
+  // 32 bytes (base64 of 64 hex) voor AES-256-GCM-versleuteling van koppeltokens
+  INTEGRATION_TOKEN_KEY: { required: false, public: false },
+
   // Monitoring (Optional)
   NEXT_PUBLIC_SENTRY_DSN: { required: false, public: true },
   
